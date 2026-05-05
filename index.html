@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANO | Digital Portfolio</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+    <style>
+        :root {
+            --accent-color: #ff2d55;
+            --bg-color: #050505;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --text-main: #ffffff;
+            --text-sub: #888888;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, sans-serif;
+            overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* 起動ローディング */
+        #loader {
+            position: fixed; inset: 0; background: #000; z-index: 100;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px;
+        }
+        .loader-text { font-family: monospace; color: var(--accent-color); letter-spacing: 2px; }
+        .progress-container { width: 200px; height: 2px; background: rgba(255,255,255,0.1); }
+        .progress-bar { height: 100%; width: 0%; background: var(--accent-color); box-shadow: 0 0 10px var(--accent-color); }
+
+        /* 背景 */
+        .background-effect { position: fixed; inset: 0; z-index: -1; }
+        .blur-orb { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.4; animation: move 15s infinite alternate ease-in-out; }
+
+        @keyframes move { from { transform: translate(-10%, -10%); } to { transform: translate(20%, 20%); } }
+
+        /* メインカード */
+        .main-card {
+            width: 360px; padding: 50px 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            transform-style: preserve-3d;
+            text-align: center; opacity: 0;
+        }
+
+        .card-item { transform: translateZ(50px); margin-bottom: 25px; }
+
+        .profile-img {
+            width: 140px; height: 140px; background: #111; border-radius: 30px;
+            margin: 0 auto; display: flex; justify-content: center; align-items: center;
+            font-size: 3rem; transform: translateZ(80px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4); overflow: hidden;
+        }
+        .profile-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        .name { font-size: 1.8rem; font-weight: 900; margin: 0; transform: translateZ(60px); transition: color 0.5s; }
+        .artist { font-size: 1rem; color: var(--text-sub); transform: translateZ(40px); margin-top: 5px; }
+
+        .status-badge {
+            display: inline-block; padding: 5px 12px; background: rgba(255,255,255,0.05);
+            color: #fff; border-radius: 100px; font-size: 0.7rem; font-weight: bold;
+            margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1); transform: translateZ(40px);
+        }
+
+        /* SNSボタン */
+        .sns-group { display: flex; justify-content: center; gap: 15px; transform: translateZ(70px); }
+        .btn {
+            width: 55px; height: 55px; border-radius: 18px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; align-items: center;
+            text-decoration: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn:hover { transform: translateY(-10px) translateZ(20px); background: var(--btn-color); box-shadow: 0 10px 20px var(--btn-color-alpha); }
+        .instagram { --btn-color: #E1306C; --btn-color-alpha: rgba(225, 48, 108, 0.4); }
+        .bereal { --btn-color: #333; --btn-color-alpha: rgba(255, 255, 255, 0.1); }
+        .playlist { --btn-color: #fa243c; --btn-color-alpha: rgba(250, 36, 60, 0.4); }
+
+        /* ビジュアライザー */
+        .viz-container { display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 20px; margin-top: 30px; }
+        .bar { width: 4px; background: var(--accent-color); border-radius: 2px; animation: bounce 0.8s infinite alternate ease-in-out; opacity: 0.3; }
+        .playing .bar { opacity: 1; }
+
+        @keyframes bounce { from { height: 4px; } to { height: 20px; } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-text" id="loaderText">BOOTING...</div>
+        <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <div class="background-effect">
+        <div class="blur-orb" id="orb1" style="width: 400px; height: 400px; background: var(--accent-color); top: -10%; left: -10%;"></div>
+        <div class="blur-orb" id="orb2" style="width: 300px; height: 300px; background: #007bff; bottom: -5%; right: -5%;"></div>
+    </div>
+
+    <div class="main-card" data-tilt data-tilt-glare data-tilt-max-glare="0.3">
+        <div class="status-badge" id="status">CONNECTING...</div>
+        <div class="profile-img card-item" id="artwork"><span>M</span></div>
+        <h1 class="name card-item" id="trackTitle">MANO</h1>
+        <p class="artist card-item" id="artistName">Web & Bot Dev</p>
+
+        <div class="sns-group card-item">
+            <a href="https://www.instagram.com/2o1o0602?igsh=bmZ1ZDA3OXgyM2Rs&utm_source=qr" class="btn instagram" target="_blank"><span>📸</span></a>
+            <a href="https://bere.al/2o1oo6o2" class="btn bereal" target="_blank"><span style="color:white; font-size:0.7rem;">BeR</span></a>
+            <a href="https://music.apple.com/jp/playlist/pl.u-06oxpo6tYlEvk9y" class="btn playlist" target="_blank"><span>🎶</span></a>
+        </div>
+
+        <div class="viz-container" id="viz">
+            <div class="bar" style="animation-delay: 0.0s;"></div>
+            <div class="bar" style="animation-delay: 0.2s;"></div>
+            <div class="bar" style="animation-delay: 0.4s;"></div>
+            <div class="bar" style="animation-delay: 0.1s;"></div>
+            <div class="bar" style="animation-delay: 0.3s;"></div>
+        </div>
+    </div>
+
+    <script>
+        // 音楽情報の更新処理
+        async function updateMusic() {
+            try {
+                const response = await fetch('/api/now-playing');
+                const data = await response.json();
+                
+                const status = document.getElementById('status');
+                const trackTitle = document.getElementById('trackTitle');
+                const artistName = document.getElementById('artistName');
+                const artwork = document.getElementById('artwork');
+                const viz = document.getElementById('viz');
+
+                if (data.playing) {
+                    status.innerText = "NOW PLAYING";
+                    status.style.color = "#ff2d55";
+                    status.style.borderColor = "#ff2d55";
+                    trackTitle.innerText = data.title;
+                    artistName.innerText = data.artist;
+                    artwork.innerHTML = `<img src="${data.image}" alt="Jacket">`;
+                    viz.classList.add('playing');
+                    // 背景の色を音楽に合わせる（遊び心）
+                    document.getElementById('orb1').style.background = "#ff2d55";
+                } else {
+                    status.innerText = "OFFLINE";
+                    status.style.color = "#fff";
+                    status.style.borderColor = "rgba(255,255,255,0.1)";
+                    trackTitle.innerText = "MANO";
+                    artistName.innerText = "Web & Bot Dev";
+                    artwork.innerHTML = "<span>M</span>";
+                    viz.classList.remove('playing');
+                    document.getElementById('orb1').style.background = "#333";
+                }
+            } catch (e) {
+                console.error("Music fetch error");
+            }
+        }
+
+        // ローディング演出
+        const bar = document.getElementById('progressBar');
+        const loader = document.getElementById('loader');
+        let prog = 0;
+        const inv = setInterval(() => {
+            prog += 10;
+            bar.style.width = prog + '%';
+            if (prog >= 100) {
+                clearInterval(inv);
+                gsap.to(loader, { opacity: 0, duration: 1, onComplete: () => {
+                    loader.remove();
+                    gsap.to(".main-card", { opacity: 1, scale: 1, duration: 1.2, ease: "expo.out" });
+                    updateMusic();
+                    setInterval(updateMusic, 15000); // 15秒ごとに更新
+                }});
+            }
+        }, 100);
+
+        VanillaTilt.init(document.querySelector(".main-card"), { max: 15, speed: 400, glare: true });
+    </script>
+</body>
+</html>
